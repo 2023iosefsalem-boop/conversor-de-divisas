@@ -1,100 +1,63 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conversor de Divisas</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Divisas</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <main class="contenedor-conversor">
+        <header class="header-conversor">
+            <h1>💱 Conversor de Divisas</h1>
+            <p>Cálculo rápido y validación de montos</p>
+        </header>
 
-  <div class="dashboard-wrapper">
-    <header class="navbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <h1>FX Converter</h1>
-      </div>
-      <div class="live-indicator">
-        <span class="pulse"></span> Tasas de referencia
-      </div>
-    </header>
+        <section class="cuerpo-conversor">
+            <!-- Ingreso de monto -->
+            <div class="campo-grupo">
+                <label for="monto">Ingresar Monto (Num.)</label>
+                <input type="number" id="monto" placeholder="Ej: 100" min="0" step="any">
+                <span id="mensaje-error" class="error-texto" aria-live="polite"></span>
+            </div>
 
-    <section class="converter-panel">
-      <div class="cards-grid">
-        <div class="fx-card">
-          <div class="fx-card-header">
-            <label for="baseAmount">Monto a convertir</label>
-            <select id="baseCurrency" class="currency-select">
-              <option value="USD" selected>🇺🇸 USD</option>
-              <option value="EUR">🇪🇺 EUR</option>
-              <option value="ARS">🇦🇷 ARS</option>
-              <option value="GBP">🇬🇧 GBP</option>
-              <option value="MXN">🇲🇽 MXN</option>
-              <option value="BRL">🇧🇷 BRL</option>
-              <option value="JPY">🇯🇵 JPY</option>
-            </select>
-          </div>
-          <input type="number" id="baseAmount" value="100" min="0" step="any">
-          <span class="currency-name" id="baseName">Dólar Estadounidense</span>
-        </div>
+            <!-- Selectores de monedas -->
+            <div class="monedas-grid">
+                <div class="campo-grupo">
+                    <label for="moneda-base">Moneda Base</label>
+                    <select id="moneda-base">
+                        <option value="USD" selected>🇺🇸 USD - Dólar</option>
+                        <option value="ARS">🇦🇷 ARS - Peso Arg.</option>
+                        <option value="EUR">🇪🇺 EUR - Euro</option>
+                        <option value="BRL">🇧🇷 BRL - Real</option>
+                    </select>
+                </div>
 
-        <button type="button" id="swapCurrencies" class="swap-btn" title="Invertir monedas">⇄</button>
+                <button type="button" id="btn-invertir" class="btn-invertir" title="Invertir monedas">⇄</button>
 
-        <div class="fx-card">
-          <div class="fx-card-header">
-            <label for="targetAmount">Convertido a</label>
-            <select id="targetCurrency" class="currency-select">
-              <option value="USD">🇺🇸 USD</option>
-              <option value="EUR">🇪🇺 EUR</option>
-              <option value="ARS" selected>🇦🇷 ARS</option>
-              <option value="GBP">🇬🇧 GBP</option>
-              <option value="MXN">🇲🇽 MXN</option>
-              <option value="BRL">🇧🇷 BRL</option>
-              <option value="JPY">🇯🇵 JPY</option>
-            </select>
-          </div>
-          <input type="text" id="targetAmount" readonly>
-          <span class="currency-name" id="targetName">Peso Argentino</span>
-        </div>
-      </div>
+                <div class="campo-grupo">
+                    <label for="moneda-destino">Moneda Destino</label>
+                    <select id="moneda-destino">
+                        <option value="ARS" selected>🇦🇷 ARS - Peso Arg.</option>
+                        <option value="USD">🇺🇸 USD - Dólar</option>
+                        <option value="EUR">🇪🇺 EUR - Euro</option>
+                        <option value="BRL">🇧🇷 BRL - Real</option>
+                    </select>
+                </div>
+            </div>
 
-      <div class="rate-banner">
-        <span id="unitRateDisplay">1 USD = 1015.0000 ARS</span>
-        <span class="update-tag">Cotización base USD</span>
-      </div>
-    </section>
+            <!-- Botón de acción -->
+            <button type="button" id="btn-convertir" class="btn-principal">CONVERTIR</button>
 
-    <section class="analytics-grid">
-      <div class="panel-box">
-        <div class="panel-header">
-          <h3>Tendencia últimos 7 días</h3>
-          <span class="trend-badge">+1.5%</span>
-        </div>
-        <div class="chart-area">
-          <canvas id="fxTrendChart"></canvas>
-        </div>
-      </div>
+            <!-- Caja de resultado -->
+            <div class="caja-resultado" aria-live="polite">
+                <span class="etiqueta-resultado">RESULTADO:</span>
+                <p id="texto-resultado">0.00</p>
+                <small id="detalle-tasa">Ingresá un monto y presioná Convertir</small>
+            </div>
+        </section>
+    </main>
 
-      <div class="panel-box">
-        <div class="panel-header">
-          <h3>Equivalencias para <span id="tableBaseLabel">100 USD</span></h3>
-        </div>
-        <table class="rates-table">
-          <thead>
-            <tr>
-              <th>Moneda</th>
-              <th>Tasa</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody id="quickRatesBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
